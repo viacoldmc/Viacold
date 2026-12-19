@@ -53,8 +53,8 @@
         ]
       },
       process: {
-        en: ['Get to know the restaurant and receive the existing menu.', 'Present an initial version.', 'Agree on revisions.', 'Deliver the final version.'],
-        es: ['Conocemos el restaurante y recibimos el menú.', 'Presentamos una primera versión.', 'Acordamos los cambios.', 'Entregamos la versión final.']
+        en: ['Get to know your restaurant and receive your existing menu.', 'Present an initial version.', 'Agree on revisions.', 'Deliver the final version.'],
+        es: ['Conocemos tu restaurante y recibimos tu menú.', 'Presentamos una primera versión.', 'Acordamos los cambios.', 'Entregamos la versión final.']
       },
       addons: {
         en: ['Automated ordering system.', 'Individual product detail pages.', 'Print-ready physical menu with the same design.', 'Menu for digital displays.', 'On-page review section.'],
@@ -72,7 +72,7 @@
         es: 'Construye una identidad digital que genere confianza, acerque tu negocio a más personas, presente tus productos y servicios y favorezca la conversión en línea.'
       },
       delivery: { from: true, value: { en: '1 week', es: '1 semana' } },
-      price: { kind: 'from', amount: 900, currency: 'USD', period: null, approved: true },
+      price: { kind: 'from', amount: 900, currency: 'USD', period: 'once', approved: true },
       deliverables: {
         en: [
           'Custom website: redesign an existing site or create an entirely new concept.',
@@ -96,8 +96,8 @@
         es: ['El dominio incluido cubre el primer año; no implica renovación gratuita después.', 'La indexación depende de Google: no se promete una posición ni un plazo.']
       },
       process: {
-        en: ['Define goals, brand identity and requirements with the client.', 'Develop an initial version.', 'Review and agree on revisions.', 'Deliver the final version.'],
-        es: ['Definimos objetivos, identidad y necesidades con el cliente.', 'Desarrollamos una primera versión.', 'Revisamos y acordamos cambios.', 'Entregamos la versión final.']
+        en: ['Define your goals, brand identity and requirements together.', 'Develop an initial version.', 'Review and agree on revisions.', 'Deliver the final version.'],
+        es: ['Definimos contigo tus objetivos, identidad y necesidades.', 'Desarrollamos una primera versión.', 'Revisamos y acordamos cambios.', 'Entregamos la versión final.']
       },
       addons: {
         en: ['3D elements.', 'Booking system connected to an external calendar.', 'Custom calendar.', 'AI assistant.', 'Subpages with restricted or subscription-based access.'],
@@ -115,7 +115,7 @@
         es: 'Abre o potencia tu canal de ventas en línea con una plataforma confiable y sencilla para tus clientes y para el equipo que administra tus productos, disponibilidad y métricas básicas.'
       },
       delivery: { from: true, value: { en: '10 days', es: '10 días' } },
-      price: { kind: 'from', amount: 1100, currency: 'USD', period: null, approved: true },
+      price: { kind: 'from', amount: 1100, currency: 'USD', period: 'once', approved: true },
       deliverables: {
         en: [
           'Custom design based on your brand identity.',
@@ -138,15 +138,15 @@
       },
       process: {
         en: [
-          'Agree on the design and identity with the client and present the visual concept.',
+          'Agree on your design and identity together and present the visual concept.',
           'Register products and build the admin panel.',
-          'Let the client test the panel and review final details.',
+          'You test the panel and we review the final details.',
           'Deliver the final version.'
         ],
         es: [
-          'Acordamos diseño e identidad con el cliente y presentamos la propuesta visual.',
+          'Acordamos contigo el diseño y la identidad y presentamos la propuesta visual.',
           'Registramos los productos y construimos el panel de administración.',
-          'El cliente prueba el panel y revisamos los últimos detalles.',
+          'Tú pruebas el panel y revisamos los últimos detalles.',
           'Entregamos la versión final.'
         ]
       },
@@ -182,7 +182,7 @@
         es: 'Acerca tu marca a los clientes, amplía su visibilidad, crea un canal de comunicación directo y presenta productos, servicios y lanzamientos para fortalecer la confianza y apoyar las ventas.'
       },
       delivery: { from: false, value: { en: '3 days', es: '3 días' } },
-      price: { kind: 'from', amount: 350, currency: 'USD', period: null, approved: true },
+      price: { kind: 'from', amount: 350, currency: 'USD', period: 'once', approved: true },
       deliverables: {
         en: [
           'Ready-to-publish profiles on the agreed social platforms.',
@@ -201,14 +201,14 @@
       },
       process: {
         en: [
-          'Identify which social channels the business uses and needs.',
-          'Receive the existing logo, if available, and define the brand identity.',
+          'Identify which social channels your business uses and needs.',
+          'Receive your logo, if you have one, and define your brand identity.',
           'Create and present the profiles.',
           'Agree on revisions and deliver the final package.'
         ],
         es: [
-          'Identificamos las redes que el negocio utiliza y necesita.',
-          'Recibimos el logotipo, si existe, y definimos la identidad.',
+          'Identificamos las redes que tu negocio utiliza y necesita.',
+          'Recibimos tu logotipo, si lo tienes, y definimos tu identidad.',
           'Creamos y presentamos los perfiles.',
           'Acordamos ajustes y hacemos la entrega final.'
         ]
@@ -235,7 +235,7 @@
         es: 'Centraliza el control de productos y existencias con software a medida para ahorrar tiempo, reducir errores y costos, facilitar el trabajo del equipo y aportar datos útiles para la toma de decisiones.'
       },
       delivery: { from: true, value: { en: '15 days', es: '15 días' } },
-      price: { kind: 'from', amount: 2500, currency: 'USD', period: null, approved: true },
+      price: { kind: 'from', amount: 1500, currency: 'USD', period: 'once', approved: true },
       deliverables: {
         en: [
           'Custom local inventory management software.',
@@ -282,7 +282,7 @@
         es: 'Organiza la gestión de clientes con un software personalizado que reduce tareas administrativas, facilita el trabajo del equipo, mejora la gestión del negocio y aporta estadísticas para identificar oportunidades de mejora.'
       },
       delivery: { from: true, value: { en: '15 days', es: '15 días' } },
-      price: { kind: 'quote', amount: null, currency: 'USD', period: null, approved: true },
+      price: { kind: 'from', amount: 2500, currency: 'USD', period: 'once', approved: true },
       deliverables: {
         en: [
           'Custom local CRM software.',

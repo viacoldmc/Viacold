@@ -49,7 +49,7 @@
   function priceShort(p) {
     if (!p) return t('services.pending');
     if (p.quote) return t('services.quote');
-    return (p.kind === 'from' ? t('services.from') + ' ' : '') + p.amount + ' ' + p.cur + (p.period === 'month' ? ' ' + t('services.perMonth').toLowerCase() : '');
+    return (p.kind === 'from' ? t('services.from') + ' ' : '') + p.amount + ' ' + p.cur + (p.period === 'month' ? ' ' + t('services.perMonth').toLowerCase() : '') + (p.period === 'once' ? ' · ' + t('services.once').toLowerCase() : '');
   }
 
   function coverHTML(s) {
@@ -286,7 +286,7 @@
   }
 
   /* ---------- detail (the flip) ---------- */
-  const detail = { open: false, closing: false, index: -1, anim: null, opener: null };
+  const detail = { open: false, closing: false, index: -1, anim: null, opener: null, pushed: false, guard: 0 };
   const FLIP_MS = 760;
   const CLOSE_MS = 520;
   const FLIP_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
@@ -351,7 +351,8 @@
       '<div><section><h4>' + esc(t('services.process')) + '</h4><ol class="svc-steps" role="list">' + steps + '</ol></section>' + scope + '</div>' +
       '</div></div>' +
       investHTML(s) +
-      '<div class="svc-back__foot"><button type="button" class="btn btn--primary btn--sm svc-back__cta" data-light><span>' + esc(t('services.cta')) + '</span><svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>'
+      '<div class="svc-back__foot"><button type="button" class="btn btn--ghost btn--sm svc-back__dismiss" data-light><span>' + esc(t('services.closeShort')) + '</span></button>' +
+      '<button type="button" class="btn btn--primary btn--sm svc-back__cta" data-light><span>' + esc(t('services.cta')) + '</span><svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>'
     );
   }
 
@@ -366,6 +367,16 @@
 
   const EDGE = '<span class="svc-flip__edge" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
   const box = (r) => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+
+  /* the sheet takes one history entry while it is open, so the phone's Back gesture closes the sheet instead of leaving the page */
+  function pushSheetState() {
+    try { history.pushState({ viacoldSheet: true }, ''); detail.pushed = true; } catch (e) { detail.pushed = false; }
+  }
+  function leaveSheetState() {
+    if (!detail.pushed) return;
+    detail.pushed = false;
+    try { history.back(); } catch (e) { /* nothing to undo */ }
+  }
 
   /* the card comes toward you, turns on its vertical axis and opens to full size: one gesture, not two */
   function openDetail(i) {
@@ -394,13 +405,22 @@
     const backdrop = $('.svc-detail__backdrop', overlay);
     card.classList.add('is-lifted');
     setInert(true);
+    pushSheetState();
+    /* the way out is in focus from the first frame: Escape works while the card is still turning, not only after */
+    const exitBtn = $('.svc-back__close', overlay);
+    if (exitBtn) exitBtn.focus({ preventScroll: true });
 
+    /* once the card has turned it is flattened (is-flat): a flat sheet takes taps reliably in every browser */
     const settle = () => {
+      if (!detail.open || detail.closing || overlay.classList.contains('is-ready')) return;
+      clearTimeout(detail.guard);
       flip.removeAttribute('style');
       flip.classList.add('is-final');
-      overlay.classList.add('is-ready');
-      const closeBtn = $('.svc-back__close', overlay);
-      if (closeBtn) closeBtn.focus({ preventScroll: true });
+      overlay.classList.add('is-ready', 'is-flat');
+      if (!overlay.contains(document.activeElement)) {
+        const closeBtn = $('.svc-back__close', overlay);
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
+      }
     };
 
     if (VC.reduced()) {
@@ -427,14 +447,20 @@
     );
     const glare = $('.svc-flip__glare', overlay);
     if (glare) glare.animate([{ opacity: 0, transform: 'translateX(-60%)' }, { opacity: 0.9, offset: 0.45 }, { opacity: 0, transform: 'translateX(60%)' }], { duration: FLIP_MS + 160, easing: 'ease-out', delay: FLIP_MS * 0.35 });
-    detail.anim.onfinish = () => {
-      detail.anim.cancel();
-      detail.anim = null;
+    const arrived = () => {
+      if (detail.closing) return;
+      if (detail.anim) { try { detail.anim.cancel(); } catch (e) { /* already gone */ } detail.anim = null; }
       settle();
     };
+    detail.anim.onfinish = arrived;
+    /* a slow phone or a stalled animation must never leave the card half turned: past the expected time it jumps to the end */
+    detail.guard = setTimeout(arrived, FLIP_MS + 450);
   }
 
   function finishClose() {
+    if (!detail.open) return;
+    clearTimeout(detail.guard);
+    if (detail.anim) { try { detail.anim.cancel(); } catch (e) { /* already gone */ } }
     const card = cards[detail.index];
     overlay.hidden = true;
     overlay.className = 'svc-detail';
@@ -453,6 +479,10 @@
   function closeDetail() {
     if (!detail.open || detail.closing) return;
     detail.closing = true;
+    /* whatever happens to the animation, the sheet is gone shortly after */
+    clearTimeout(detail.guard);
+    detail.guard = setTimeout(finishClose, CLOSE_MS + 700);
+    leaveSheetState();
     const flip = $('.svc-flip', overlay);
     const backdrop = $('.svc-detail__backdrop', overlay);
     const card = cards[detail.index];
@@ -477,7 +507,7 @@
     const to = win.getBoundingClientRect();
     const from = flip.getBoundingClientRect();
     flip.classList.remove('is-final');
-    overlay.classList.remove('is-ready');
+    overlay.classList.remove('is-ready', 'is-flat');
     Object.assign(flip.style, box(from));
     const anim = flip.animate(
       [
@@ -493,21 +523,30 @@
 
   function bindDetail() {
     overlay.addEventListener('click', (e) => {
-      if (e.target.closest('.svc-back__close') || e.target.classList.contains('svc-detail__backdrop')) closeDetail();
+      if (e.target.closest('.svc-back__close, .svc-back__dismiss') || e.target.classList.contains('svc-detail__backdrop')) closeDetail();
       else if (e.target.closest('.svc-back__cta')) {
         closeDetail();
         const wait = () => (detail.open ? setTimeout(wait, 40) : VC.scroll.goTo('contact'));
         setTimeout(wait, 60);
       }
     });
-    overlay.addEventListener('keydown', (e) => {
+    /* on the document, not on the sheet: Escape and Tab must work even when focus has fallen back to the page */
+    document.addEventListener('keydown', (e) => {
+      if (!detail.open) return;
       if (e.key === 'Escape') { e.preventDefault(); closeDetail(); return; }
       if (e.key !== 'Tab') return;
       const f = $$('button, [href], [tabindex]:not([tabindex="-1"])', $('.svc-flip__back', overlay)).filter((el) => !el.disabled && el.offsetParent !== null);
       if (!f.length) return;
       const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      if (!overlay.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    /* the Back gesture or button closes the sheet; the history entry it took is already gone */
+    window.addEventListener('popstate', () => {
+      if (!detail.open || detail.closing) return;
+      detail.pushed = false;
+      closeDetail();
     });
   }
 
