@@ -1,0 +1,30 @@
+/* Viacold — brand intro: full-screen scene before the landing (see js/intro.js). */
+
+/* the page's scrollbar gutter stays reserved (no layout jump when the intro ends); tint it to match the scene */
+html.intro-on { overflow: hidden; background: #030706; animation: intro-unlock 1ms linear 16s forwards; }
+@keyframes intro-unlock { to { overflow: visible; } }
+
+.intro {
+  position: fixed; inset: 0; z-index: 300; display: none; overflow: hidden;
+  color: var(--ivory);
+  touch-action: none; overscroll-behavior: none; contain: layout paint style;
+  animation: intro-failsafe 1ms linear 16s forwards;
+}
+html.intro-on .intro { display: block; }
+@keyframes intro-failsafe { to { visibility: hidden; pointer-events: none; } }
+.intro.is-leaving { opacity: 0; pointer-events: none; transition: opacity 420ms var(--ease-out); }
+
+/* two doors: each half carries its own canvas, so the mark splits down the middle */
+.intro__half {
+  position: absolute; top: 0; bottom: 0; overflow: hidden; background: #030706;
+  will-change: transform; backface-visibility: hidden;
+}
+.intro__half--l { left: 0; width: var(--half-l, 50vw); }
+.intro__half--r { right: 0; width: var(--half-r, 50vw); }
+.intro__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* light flooding through the gap while the doors part; it thins out as the landing appears behind it */
+.intro__spill {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(90% 62% at 50% 44%, rgb(226 255 243 / 0.96), rgb(111 227 188 / 0.6) 42%, rgb(24 90 70 / 0.42) 100%);
+  will-change: transform, opacity;
+}
